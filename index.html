@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>இஸ்லாமிய ஆப்</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f9f6;color:#222}
+header{background:#0b6e4f;color:#fff;padding:14px;text-align:center;font-size:20px}
+.item{background:#fff;margin:8px;padding:12px;border-radius:10px}
+.ar{font-size:26px;direction:rtl;text-align:right;line-height:2;padding:0 12px}
+.ta{font-size:16px;color:#444;padding:0 12px 10px;border-bottom:1px solid #ddd}
+button{margin:8px;padding:8px 14px;border:0;border-radius:8px;background:#0b6e4f;color:#fff;font-size:15px}
+.hide .ta{display:none}
+</style>
+</head>
+<body>
+<header>📖 குர்ஆன்</header>
+<div id="bar"></div>
+<div id="app">ஏற்றுகிறது...</div>
+<script>
+const app=document.getElementById('app');
+const bar=document.getElementById('bar');
+async function home(){
+  bar.innerHTML='';
+  app.className='';
+  const r=await fetch('https://api.alquran.cloud/v1/surah');
+  const d=(await r.json()).data;
+  app.innerHTML=d.map(s=>`<div class="item" onclick="openSurah(${s.number})"><b>${s.number}. ${s.name}</b> (${s.englishName})</div>`).join('');
+}
+async function openSurah(n){
+  app.innerHTML='ஏற்றுகிறது...';
+  const r=await fetch(`https://api.alquran.cloud/v1/surah/${n}/editions/quran-uthmani,ta.tamil`);
+  const [ar,ta]=(await r.json()).data;
+  bar.innerHTML='<button onclick="home()">⬅ பின்</button><button onclick="app.classList.toggle(\'hide\')">தமிழ் ஆன்/ஆஃப்</button>';
+  app.innerHTML=ar.ayahs.map((a,i)=>`<div class="ar">${a.text} ﴿${a.numberInSurah}﴾</div><div class="ta">${ta.ayahs[i].text}</div>`).join('');
+}
+home();
+</script>
+</body>
+</html>
