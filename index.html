@@ -5,17 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>இஸ்லாமிய ஆப்</title>
 <style>
+:root{--f:1}
 body{font-family:sans-serif;margin:0;background:#f4f9f6;color:#222}
-header{background:#0b6e4f;color:#fff;padding:14px;text-align:center;font-size:20px}
-.item{background:#fff;margin:8px;padding:14px;border-radius:10px;font-size:18px}
-.ar{font-size:26px;direction:rtl;text-align:right;line-height:2;padding:0 12px}
-.ta{font-size:16px;color:#444;padding:0 12px 10px;border-bottom:1px solid #ddd}
-button{margin:8px;padding:8px 14px;border:0;border-radius:8px;background:#0b6e4f;color:#fff;font-size:15px}
+header{background:#0b6e4f;color:#fff;padding:14px;text-align:center;font-size:calc(var(--f)*20px)}
+#fs{text-align:right}
+.item{background:#fff;margin:8px;padding:14px;border-radius:10px;font-size:calc(var(--f)*18px)}
+.dt{font-weight:bold;color:#0b6e4f;padding:10px 12px 0;font-size:calc(var(--f)*16px)}
+.ar{font-size:calc(var(--f)*26px);direction:rtl;text-align:right;line-height:2;padding:0 12px}
+.ta{font-size:calc(var(--f)*16px);color:#444;padding:0 12px 10px;border-bottom:1px solid #ddd}
+button{margin:8px;padding:8px 14px;border:0;border-radius:8px;background:#0b6e4f;color:#fff;font-size:calc(var(--f)*15px)}
 .hide .ta{display:none}
 </style>
 </head>
 <body>
 <header>🕌 இஸ்லாமிய ஆப்</header>
+<div id="fs"><button onclick="size(-0.1)">A−</button><button onclick="size(0.1)">A+</button></div>
 <div id="bar"></div>
 <div id="app"></div>
 <script>
@@ -23,6 +27,29 @@ const app=document.getElementById('app');
 const bar=document.getElementById('bar');
 const names={Fajr:'ஃபஜ்ர்',Dhuhr:'ளுஹர்',Asr:'அஸ்ர்',Maghrib:'மஃரிப்',Isha:'இஷா'};
 let autoT={};
+function setF(v){document.documentElement.style.setProperty('--f',v)}
+function size(d){
+  let f=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--f'))||1;
+  f=Math.min(2,Math.max(0.8,Math.round((f+d)*10)/10));
+  setF(f);
+  try{localStorage.setItem('fsize',f)}catch(e){}
+}
+try{const s=localStorage.getItem('fsize');if(s)setF(s)}catch(e){}
+const duas=[
+{t:'தூங்கும் முன்',a:'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',ta:'யா அல்லாஹ்! உன் பெயராலேயே நான் இறக்கிறேன், உயிர் பெறுகிறேன்.'},
+{t:'தூங்கி எழுந்ததும்',a:'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',ta:'எங்களை மரணிக்கச் செய்த பின் உயிர்ப்பித்த அல்லாஹ்வுக்கே எல்லாப் புகழும். அவனிடமே மீள்வோம்.'},
+{t:'காலை துஆ',a:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ',ta:'நாங்கள் காலை அடைந்தோம்; ஆட்சி அல்லாஹ்வுக்கே. புகழ் அனைத்தும் அல்லாஹ்வுக்கே.'},
+{t:'மாலை துஆ',a:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ',ta:'நாங்கள் மாலை அடைந்தோம்; ஆட்சி அல்லாஹ்வுக்கே. புகழ் அனைத்தும் அல்லாஹ்வுக்கே.'},
+{t:'வீட்டை விட்டு வெளியே போகும் போது',a:'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',ta:'அல்லாஹ்வின் பெயரால், அவன் மீதே நம்பிக்கை வைத்தேன். அல்லாஹ்வின் உதவியின்றி எந்த ஆற்றலும் வலிமையும் இல்லை.'},
+{t:'வீட்டுக்குள் நுழையும் போது',a:'بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا وَعَلَى رَبِّنَا تَوَكَّلْنَا',ta:'அல்லாஹ்வின் பெயராலேயே நுழைந்தோம், அவன் பெயராலேயே வெளியேறினோம். எங்கள் இறைவன் மீதே நம்பிக்கை வைத்தோம்.'},
+{t:'டாய்லெட் போகும் முன்',a:'بِسْمِ اللَّهِ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',ta:'அல்லாஹ்வின் பெயரால். யா அல்லாஹ்! தீய ஆண், பெண் ஷைத்தான்களிடமிருந்து உன்னிடம் பாதுகாவல் தேடுகிறேன்.'},
+{t:'டாய்லெட்டை விட்டு வெளியே வந்ததும்',a:'غُفْرَانَكَ',ta:'யா அல்லாஹ்! உன்னிடம் மன்னிப்பு கேட்கிறேன்.'},
+{t:'சாப்பிடும் முன்',a:'بِسْمِ اللَّهِ',ta:'அல்லாஹ்வின் பெயரால்.'},
+{t:'சாப்பிட்ட பின்',a:'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ',ta:'எங்களுக்கு உணவளித்து, நீர் புகட்டி, முஸ்லிம்களாக ஆக்கிய அல்லாஹ்வுக்கே புகழ் அனைத்தும்.'},
+{t:'பள்ளிவாசலுக்குள் நுழையும் போது',a:'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',ta:'யா அல்லாஹ்! உன் அருளின் வாசல்களை எனக்குத் திறந்து விடு.'},
+{t:'பள்ளிவாசலை விட்டு வெளியே வரும் போது',a:'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',ta:'யா அல்லாஹ்! உன் அருளை உன்னிடம் கேட்கிறேன்.'},
+{t:'பயணம் செல்லும் போது',a:'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',ta:'இதை எங்களுக்கு வசப்படுத்தித் தந்தவன் தூயவன். நாங்கள் இதை அடக்கியிருக்க முடியாது. நிச்சயமாக நாங்கள் எங்கள் இறைவனிடமே திரும்பிச் செல்வோம்.'}
+];
 function to12(t){
   let [h,m]=t.split(':').map(Number);
   const s=h>=12?'PM':'AM';
@@ -35,7 +62,12 @@ function getCustom(){
 function home(){
   bar.innerHTML='';
   app.className='';
-  app.innerHTML='<div class="item" onclick="surahs()">📖 குர்ஆன்</div><div class="item" onclick="prayer()">🕌 தொழுகை நேரம்</div>';
+  app.innerHTML='<div class="item" onclick="surahs()">📖 குர்ஆன்</div><div class="item" onclick="prayer()">🕌 தொழுகை நேரம்</div><div class="item" onclick="duaList()">🤲 துஆக்கள்</div>';
+}
+function duaList(){
+  bar.innerHTML='<button onclick="home()">⬅ பின்</button><button onclick="app.classList.toggle(\'hide\')">தமிழ் ஆன்/ஆஃப்</button>';
+  app.className='';
+  app.innerHTML=duas.map(d=>`<div class="dt">${d.t}</div><div class="ar">${d.a}</div><div class="ta">${d.ta}</div>`).join('');
 }
 async function surahs(){
   bar.innerHTML='<button onclick="home()">⬅ பின்</button>';
