@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -22,6 +21,17 @@ button{margin:8px;padding:8px 14px;border:0;border-radius:8px;background:#0b6e4f
 <script>
 const app=document.getElementById('app');
 const bar=document.getElementById('bar');
+const names={Fajr:'ஃபஜ்ர்',Dhuhr:'ளுஹர்',Asr:'அஸ்ர்',Maghrib:'மஃரிப்',Isha:'இஷா'};
+let autoT={};
+function to12(t){
+  let [h,m]=t.split(':').map(Number);
+  const s=h>=12?'PM':'AM';
+  h=h%12||12;
+  return h+':'+String(m).padStart(2,'0')+' '+s;
+}
+function getCustom(){
+  try{return JSON.parse(localStorage.getItem('custom')||'{}')}catch(e){return {}}
+}
 function home(){
   bar.innerHTML='';
   app.className='';
@@ -48,10 +58,30 @@ function prayer(){
   app.innerHTML='<div class="item">இடம் எடுக்கிறது...</div>';
   navigator.geolocation.getCurrentPosition(async p=>{
     const r=await fetch(`https://api.aladhan.com/v1/timings?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&method=1`);
-    const t=(await r.json()).data.timings;
-    const n={Fajr:'ஃபஜ்ர்',Dhuhr:'ளுஹர்',Asr:'அஸ்ர்',Maghrib:'மஃரிப்',Isha:'இஷா'};
-    app.innerHTML=Object.keys(n).map(k=>`<div class="item"><b>${n[k]}</b> — ${t[k]}</div>`).join('');
+    autoT=(await r.json()).data.timings;
+    showTimes();
   },()=>{app.innerHTML='<div class="item">இடம் அனுமதி கொடுக்கலை. பிரவுசர்ல Location அனுமதி கொடு.</div>';});
+}
+function showTimes(){
+  const c=getCustom();
+  app.innerHTML=Object.keys(names).map(k=>{
+    const t=c[k]||autoT[k].slice(0,5);
+    return `<div class="item"><b>${names[k]}</b> — ${to12(t)} ${c[k]?'✏️':''}</div>`;
+  }).join('')+'<button onclick="editTimes()">✏️ நேரம் மாற்று</button>';
+}
+function editTimes(){
+  const c=getCustom();
+  app.innerHTML=Object.keys(names).map(k=>`<div class="item"><b>${names[k]}</b><br><input type="time" id="t_${k}" value="${c[k]||autoT[k].slice(0,5)}" style="font-size:20px;margin-top:6px"></div>`).join('')+'<button onclick="saveTimes()">💾 சேமி</button><button onclick="resetTimes()">↺ தானியங்கி</button>';
+}
+function saveTimes(){
+  const c={};
+  Object.keys(names).forEach(k=>{c[k]=document.getElementById('t_'+k).value;});
+  localStorage.setItem('custom',JSON.stringify(c));
+  showTimes();
+}
+function resetTimes(){
+  localStorage.removeItem('custom');
+  showTimes();
 }
 home();
 </script>
